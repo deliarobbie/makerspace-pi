@@ -91,6 +91,7 @@ PY
 CHECKIN_MODE="$(.venv/bin/python -c 'from dotenv import dotenv_values; print(dotenv_values(".env")["MAKERSPACE_MODE"])')"
 case "$CHECKIN_MODE" in
     space|equipment|studio) ENTRY_SCRIPT="${CHECKIN_MODE}_checkin.py" ;;
+    enrollment) ENTRY_SCRIPT="enrollment_checkin.py" ;;
     *) echo "Invalid check-in mode"; exit 1 ;;
 esac
 

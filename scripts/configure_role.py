@@ -18,17 +18,17 @@ def configure(path, read, write):
     values = dotenv_values(path)
     saved_mode = values.get("MAKERSPACE_MODE")
     saved_resource = values.get("MAKERSPACE_RESOURCE_ID", "")
-    if saved_mode in ("space", "equipment", "studio"):
+    if saved_mode in ("space", "equipment", "studio", "enrollment"):
         write(f"Current assignment: {saved_mode}, resource {saved_resource or 'none'}\n")
         if choose("1) Keep assignment\n2) Change assignment\nChoice: ", 2, read, write) == 0:
-            if saved_mode == "space" or (saved_resource.isascii() and saved_resource.isdecimal() and int(saved_resource) > 0):
+            if saved_mode in ("space", "enrollment") or (saved_resource.isascii() and saved_resource.isdecimal() and int(saved_resource) > 0):
                 return
             write("Saved resource ID is invalid; choose a new assignment.\n")
 
-    mode = ("space", "equipment", "studio")[choose(
-        "1) Space membership\n2) Equipment reservation\n3) Studio rental\nChoice: ", 3, read, write)]
+    mode = ("space", "equipment", "studio", "enrollment")[choose(
+        "1) Space membership\n2) Equipment reservation\n3) Studio rental\n4) Card enrollment\nChoice: ", 4, read, write)]
     resource_id = ""
-    if mode != "space":
+    if mode in ("equipment", "studio"):
         parsed = urlsplit(values.get("MAKERSPACE_API_URL", ""))
         if parsed.scheme not in ("http", "https") or not parsed.netloc or not values.get("MAKERSPACE_API_KEY"):
             raise ValueError("Configure the API URL and key first")
