@@ -21,11 +21,14 @@ def lookup_card(card_id, mode="space", resource_id=None):
     e.g. {"status": "green"}. Returns None if the webapp can't be reached
     (e.g. Pi is offline) so callers can fail safe.
     """
-    if mode not in ("space", "equipment", "studio"):
+    if mode not in ("space", "equipment", "studio", "enrollment"):
         raise ValueError("Unknown check-in mode")
     url = API_URL
     payload = {"card_id": card_id}
-    if mode != "space":
+    if mode == "enrollment":
+        parsed = urlsplit(API_URL)
+        url = urlunsplit((parsed.scheme, parsed.netloc, "/api/rfid/enrollment/taps", "", ""))
+    elif mode != "space":
         parsed = urlsplit(API_URL)
         url = urlunsplit((parsed.scheme, parsed.netloc, f"/api/checkin/{mode}", "", ""))
         payload["resource_id"] = resource_id
@@ -44,6 +47,10 @@ def lookup_card(card_id, mode="space", resource_id=None):
             print(f"Check-in API returned {response.status_code}: {response.text}")
         response.raise_for_status()
         result = response.json()
+        if mode == "enrollment":
+            if not isinstance(result, dict) or result.get("ok") is not True:
+                raise ValueError("Invalid enrollment response")
+            return {"status": "green", "message": "Card tap recorded"}
         if not isinstance(result, dict) or result.get("status") not in ("green", "yellow", "red"):
             raise ValueError("Invalid check-in response")
         if result["status"] == "green" and result.get("ok") is not True:

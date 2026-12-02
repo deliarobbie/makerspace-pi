@@ -18,13 +18,14 @@ the URL must include `/api/checkin`. Existing values are preserved on reruns.
 ### Choose this Pi's role
 
 Deploy the web application's RFID endpoints before configuring Equipment or Studio
-mode. All three roles use the same reader, wiring, and lights:
+mode. All roles use the same reader, wiring, and lights:
 
 | Role | Entry script | Access requirement |
 | --- | --- | --- |
 | Space | `production/space_checkin.py` | ACTIVE general membership; records the latest space check-in |
 | Equipment | `production/equipment_checkin.py` | ACTIVE membership and a current booking for the assigned machine |
 | Studio | `production/studio_checkin.py` | ACTIVE membership and a current, non-cancelled rental for the assigned studio |
+| Card enrollment | `production/enrollment_checkin.py` | Records taps for card assignment |
 
 `bash setup.sh` prompts for a role. Equipment and Studio show a table of names,
 types, and database IDs fetched from the website using the API key. Missing types
@@ -34,9 +35,15 @@ points `makerspace-rfid.service` at the matching script. Rerun setup to keep or
 change an assignment. A failed menu request leaves the existing assignment and
 service unchanged; check the API deployment, key, and resource catalog, then rerun.
 
+For card enrollment, open a member's **Change RFID card** dialog as staff or an
+admin, tap the card at the enrollment reader, select the recent tap, and save.
+Green means the tap was recorded. Staff or an admin still needs to save the
+assignment. Enrollment does not create check-in records.
+
 Keep `MAKERSPACE_API_URL` set to the full Space endpoint, such as
 `https://your-site/api/checkin`. Other endpoints are derived from that URL's origin:
-`/api/rfid/resources`, `/api/checkin/equipment`, and `/api/checkin/studio`.
+`/api/rfid/resources`, `/api/checkin/equipment`, `/api/checkin/studio`, and
+`/api/rfid/enrollment/taps`.
 The new endpoints require the same `MAKERSPACE_API_KEY` on the website and Pi.
 
 Reservation access begins exactly at the start time and ends at the end time

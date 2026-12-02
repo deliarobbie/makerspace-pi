@@ -6,7 +6,9 @@ from database import lookup_card
 
 def run(mode):
     resource_id = os.environ.get("MAKERSPACE_RESOURCE_ID", "")
-    if mode != "space" and (not resource_id.isascii() or not resource_id.isdecimal() or int(resource_id) <= 0):
+    if mode in ("equipment", "studio") and (
+        not resource_id.isascii() or not resource_id.isdecimal() or int(resource_id) <= 0
+    ):
         raise SystemExit("Configure a positive MAKERSPACE_RESOURCE_ID using bash setup.sh")
 
     from lights import set_lights, turn_off_lights, blink_error, confirm_startup
@@ -16,7 +18,7 @@ def run(mode):
         try:
             response = lookup_card(card_id.strip().lower(), mode, resource_id)
             if response is None:
-                print("Check-in failed: API unavailable or invalid response")
+                print("Card tap failed: API unavailable or invalid response")
                 blink_error()
                 return
             status = response["status"]
